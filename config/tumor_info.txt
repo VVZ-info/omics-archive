@@ -1,0 +1,9 @@
+tumor_status
+pathologic_stage
+metastatic_tumor_site
+metastatic_tumor_site.1
+tumor_tissue_site
+tumor_focality
+tumor_size_width (neoplasm_length)
+tumor_size_width.1 (neoplasm_width)
+tumor_size_width.2 (neoplasm_depth)
