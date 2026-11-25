@@ -3,7 +3,7 @@ from databricks.sdk import WorkspaceClient
 import os
 from pathlib import Path
 
-spark = DatabricksSession.builder.serverless().getOrCreate()
+spark = DatabricksSession.builder.profile("vzhang44").serverless().getOrCreate()
 
 CATALOG = "cs4411"
 SCHEMA = "omicsQ"

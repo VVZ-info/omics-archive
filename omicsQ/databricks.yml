@@ -2,10 +2,15 @@
 # See https://docs.databricks.com/dev-tools/bundles/index.html for documentation.
 bundle:
   name: omicsQ
-  uuid: f17b40b3-a96c-4536-9218-91b432f69814
+  uuid: 6804302a-e500-4ed1-9396-54898d8248a8
 
 include:
   - resources/*.yml
+
+artifacts:
+  python_artifact:
+    type: whl
+    build: uv build --wheel
 
 # Variable declarations. These variables are assigned in the dev/prod targets below.
 variables:
@@ -23,14 +28,14 @@ targets:
     mode: development
     default: true
     workspace:
-      host: https://dbc-988dfca7-21db.cloud.databricks.com
+      host: https://dbc-988dfca7-21db.cloud.databricks.com?w=7474647484621991
     variables:
       catalog: cs4411
       schema: dev
   prod:
     mode: production
     workspace:
-      host: https://dbc-988dfca7-21db.cloud.databricks.com
+      host: https://dbc-988dfca7-21db.cloud.databricks.com?w=7474647484621991
       # We explicitly deploy to /Workspace/Users/vzhang44@uwo.ca to make sure we only have a single copy.
       root_path: /Workspace/Users/vzhang44@uwo.ca/.bundle/${bundle.name}/${bundle.target}
     variables:
