@@ -10,8 +10,8 @@ SCHEMA = "omicsQ"
 VOLUME = "data"
 
 files = {
-    "N": "N_FeatureCounts.csv",
-    "T": "T_FeatureCounts.csv"
+    "N": "N_TPM.csv",
+    "T": "T_TPM.csv"
 }
 
 for type, file in files.items():
