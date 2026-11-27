@@ -1,5 +1,6 @@
 from databricks.connect import DatabricksSession
 import pyspark.sql
+from databricks.sdk import WorkspaceClient
 
 spark = DatabricksSession.builder.serverless().getOrCreate()
 
@@ -7,6 +8,10 @@ CATALOG = "cs4411"
 SCHEMA = "omicsQ"
 
 O = f"{CATALOG}.{SCHEMA}.silver"
+
+# w = WorkspaceClient()
+# w.tables.delete(O)
+
 BATCH_SIZE = 100
 
 types = ["N", "T"]
@@ -28,18 +33,18 @@ for type in types:
                 ids="gene_id",
                 values=batch,
                 variableColumnName="sample_id",
-                valueColumnName="#"
+                valueColumnName="tpm"
             )
             .withColumn(
-                "#", pyspark.sql.functions.col("#").cast("long")
+                "tpm", pyspark.sql.functions.col("tpm").cast("double")    # unedited counts. 
             )
             .withColumn(
-                "type", pyspark.sql.functions.lit(type)
+                "type", pyspark.sql.functions.lit(type)             # type of tissue (normal vs. tumor)
             )
             .select(
                 "gene_id",
                 "sample_id",
-                "#",
+                "tpm",
                 "type"
             )
         )
