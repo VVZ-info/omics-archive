@@ -17,7 +17,7 @@ files = {
 
 dfs = []
 
-# Load cancer type metadata.
+# Load data.
 for tissue_type, file in files.items():
 
     df = (
@@ -41,10 +41,10 @@ for tissue_type, file in files.items():
 
     dfs.append(df)
 
-# Concatenate normal and tumor metadata.
+# Concatenate N_CancerType & T_CancerType.
 metadata = dfs[0].unionByName(dfs[1])
 
-# Verify metadata keys are unique.
+# Check uniqueness of keys.
 assert (
     metadata.groupBy("sample_id", "type")
     .count()
@@ -53,7 +53,7 @@ assert (
     .count() == 0
 ), "Duplicate sample identifiers detected."
 
-# Create a temporary view, NOT a permanent table.
+# Temporary view.
 metadata.createOrReplaceTempView("cancer_metadata")
 
 # Verify that expression samples match the metadata.
