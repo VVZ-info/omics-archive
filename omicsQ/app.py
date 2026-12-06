@@ -1,9 +1,96 @@
 import streamlit as st
+import pandas as pd
 
 # Page config.
 st.set_page_config(page_title="omicsQ", layout="centered")
 
-st.title("omicsQ")
+CANCER = {
+    "ACC": "Adrenocortical carcinoma",
+    "BLCA": "Bladder urothelial carcinoma",
+    "BRCA": "Breast invasive carcinoma",
+    "CESC": "Cervical squamous cell carcinoma and endocervical adenocarcinoma",
+    "CHOL": "Cholangiocarcinoma",
+    "COAD": "Colon adenocarcinoma",
+    "DLBC": "Diffuse large B-cell lymphoma",
+    "ESCA": "Esophageal carcinoma",
+    "GBM": "Glioblastoma multiforme",
+    "HNSC": "Head and neck squamous cell carcinoma",
+    "KICH": "Kidney chromophobe",
+    "KIRC": "Kidney renal clear cell carcinoma",
+    "KIRP": "Kidney renal papillary cell carcinoma",
+    "LAML": "Acute myeloid leukemia",
+    "LGG": "Brain lower grade glioma",
+    "LIHC": "Liver hepatocellular carcinoma",
+    "LUAD": "Lung adenocarcinoma",
+    "LUSC": "Lung squamous cell carcinoma",
+    "MESO": "Mesothelioma",
+    "OV": "Ovarian serous cystadenocarcinoma",
+    "PAAD": "Pancreatic adenocarcinoma",
+    "PCPG": "Pheochromocytoma and paraganglioma",
+    "PRAD": "Prostate adenocarcinoma",
+    "READ": "Rectum adenocarcinoma",
+    "SARC": "Sarcoma",
+    "SKCM": "Skin cutaneous melanoma",
+    "STAD": "Stomach adenocarcinoma",
+    "TGCT": "Testicular germ cell tumors",
+    "THCA": "Thyroid carcinoma",
+    "THYM": "Thymoma",
+    "UCEC": "Uterine corpus endometrial carcinoma",
+    "UCS": "Uterine carcinosarcoma",
+    "UVM": "Uveal melanoma",
+}
+
+@st.cache_data
+def load_identifiers():
+
+    from backend.queries import spark, GENES, PROFILE, CLINICAL
+
+    # Retrieve all unique gene IDs
+    genes = (spark.table(GENES).select("gene_id").dropna().distinct().orderBy("gene_id").toPandas())
+
+    # Retrieve all unique cancer ID
+    cancers = (spark.table(GENES).select("cancer_type").union(spark.table(PROFILE).select("cancer_type"))
+               .union(spark.table(CLINICAL).select("cancer_type")).dropna().distinct()
+               .orderBy("cancer_type").toPandas())
+
+    return genes, cancers
+
+@st.dialog("Identifier Reference Guide", width="large")
+def show_info():
+
+    st.write(
+        "List of supported gene and cancer identifiers in omicsQ."
+    )
+
+    genes, cancers = load_identifiers()
+
+    # Map cancer codes to their legit names.
+    cancers["cancer_name"] = (cancers["cancer_type"].map(CANCER).fillna("Unknown"))
+
+    # Rename columns for display.
+    genes = genes.rename(columns={"gene_id": "Gene ID"})
+
+    cancers = cancers.rename(columns={"cancer_type": "Cancer ID", "cancer_name": "Cancer Name"})
+
+    # Create 2 tabs.
+    gene_tab, cancer_tab = st.tabs(["Gene IDs", "Cancer IDs"])
+
+    with gene_tab:
+        st.caption(f"Total: {len(genes):,} gene identifiers")
+        st.dataframe(genes, hide_index=True, height=450, width="stretch")
+
+    with cancer_tab:
+        st.caption(f"Total: {len(cancers)} cancer identifiers")
+        st.dataframe(cancers, hide_index=True, height=450, width="stretch")
+
+left, right = st.columns([8, 2])
+with left:
+    st.title("omicsQ")
+
+with right:
+    if st.button("(?)"):
+        show_info()
+
 st.caption("Cancer-Gene Association Explorer")
 
 comparisons = {
@@ -94,5 +181,4 @@ if "result" in st.session_state:
         else:
             st.dataframe(result["clinical"], hide_index=True)
 
-        # FIXIT: ...ugh. Have to make a graph here.
-        # FIXIT: Add a INFO page.
+        # FIXIT: ...ugh. Have to make a graph here. Nah.
