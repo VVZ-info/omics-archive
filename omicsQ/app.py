@@ -83,11 +83,9 @@ def show_info():
         st.caption(f"Total: {len(cancers)} cancer identifiers")
         st.dataframe(cancers, hide_index=True, height=450, width="stretch")
 
-left, right = st.columns([8, 2])
-with left:
+with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
     st.title("omicsQ")
 
-with right:
     if st.button("(?)"):
         show_info()
 
