@@ -67,9 +67,7 @@ def show_info():
     # Map cancer codes to their legit names.
     cancers["cancer_name"] = (cancers["cancer_type"].map(CANCER).fillna("Unknown"))
 
-    # Rename columns for display.
     genes = genes.rename(columns={"gene_id": "Gene ID"})
-
     cancers = cancers.rename(columns={"cancer_type": "Cancer ID", "cancer_name": "Cancer Name"})
 
     # Create 2 tabs.
@@ -85,7 +83,6 @@ def show_info():
 
 with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
     st.title("omicsQ")
-
     if st.button("(?)"):
         show_info()
 
@@ -168,15 +165,8 @@ if "result" in st.session_state:
     # 5. Show clinical data for cancer queries
     if result["mode"] == "Cancer":
         st.subheader("Patient demographics")
-        if result["demographics"].empty:
-            st.info("No demographic information available.")
-        else:
-            st.dataframe(result["demographics"], hide_index=True)
-
+        st.dataframe(result["demographics"], hide_index=True)
         st.subheader("Clinical characteristics")
-        if result["clinical"].empty:
-            st.info("No clinical information available.")
-        else:
-            st.dataframe(result["clinical"], hide_index=True)
+        st.dataframe(result["clinical"], hide_index=True)
 
         # FIXIT: ...ugh. Have to make a graph here. Nah.

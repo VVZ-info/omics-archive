@@ -57,4 +57,4 @@ for type in types:
 
     print(f"Processed {type}: {len(cols)} samples")
 
-print("Created Long Table.")
+print("Success.")

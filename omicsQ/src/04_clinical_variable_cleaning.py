@@ -3,10 +3,6 @@ from pyspark.sql import functions as F
 
 spark = DatabricksSession.builder.serverless().getOrCreate()
 
-CATALOG = "cs4411"
-SCHEMA = "omicsQ"
-VOLUME = "data"
-
 S = "cs4411.omicsQ.silver"
 O = "cs4411.omicsQ.silver_clinical"
 

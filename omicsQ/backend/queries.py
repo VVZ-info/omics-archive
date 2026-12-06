@@ -3,14 +3,10 @@ from pyspark.sql import functions as F
 
 spark = DatabricksSession.builder.serverless().getOrCreate()
 
-CATALOG = "cs4411"
-SCHEMA = "omicsQ"
 
-DB = f"{CATALOG}.{SCHEMA}"
-
-GENES = f"{DB}.gold_gene_association"
-PROFILE = f"{DB}.gold_cancer_profile"
-CLINICAL = f"{DB}.gold_clinical_traits"
+GENES = "cs4411.omicsQ.gold_gene_association"
+PROFILE = "cs4411.omicsQ.gold_cancer_profile"
+CLINICAL = "cs4411.omicsQ.gold_clinical_traits"
 
 def query_gene(gene_id, comparison="tumor_vs_normal"):
 
@@ -87,8 +83,6 @@ def query_cancer(cancer_type, comparison="tumor_vs_normal"):
 def main():
 
     while True:
-
-        print("\n========== omicsQ ==========")
         print("1. Query by Gene")
         print("2. Query by Cancer")
         print("3. Exit")
@@ -131,10 +125,7 @@ def main():
 
             cancer_type = input("\nEnter cancer type: ").strip()
 
-            genes, demographics, clinical = query_cancer(
-                cancer_type,
-                comparison
-            )
+            genes, demographics, clinical = query_cancer(cancer_type, comparison)
 
             print(f"\nTop 5 Genes Associated with {cancer_type}")
             print(f"Comparison: {comparison}")

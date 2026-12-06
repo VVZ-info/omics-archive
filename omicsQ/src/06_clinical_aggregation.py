@@ -7,26 +7,17 @@ S = "cs4411.omicsQ.silver_clinical"
 O = "cs4411.omicsQ.gold_cancer_profile"
 
 spark.sql(f"""
-CREATE OR REPLACE TABLE {O}
-USING DELTA AS
+CREATE OR REPLACE TABLE {O} USING DELTA AS
 SELECT
     cancer_type,
-
     COUNT(DISTINCT patient_id) AS n_patients,
-
     COUNT(age) AS n_age_known,
-
     ROUND(AVG(age), 2) AS mean_age,
     MEDIAN(age) AS median_age,
     ROUND(STDDEV_SAMP(age), 2) AS std_age,
-
     MIN(age) AS min_age,
     MAX(age) AS max_age,
-
-    ROUND(
-        100.0 * COUNT(age) / COUNT(*),
-        2
-    ) AS age_coverage
+    ROUND(100.0 * COUNT(age) / COUNT(*), 2) AS age_coverage
 FROM {S}
 GROUP BY cancer_type
 """).collect()
@@ -49,28 +40,15 @@ df = df.withColumn(
     .otherwise("80+")
 )
 
-traits = [
-    "age_group",
-    "gender",
-    "race",
-    "ethnicity",
-    "histology",
-    "tumor_stage",
-    "smoking_history",
-    "previous_malignancy",
-    "family_history",
-    "vital_status"
-]
+traits = ["age_group","gender","race","ethnicity",
+          "histology","tumor_stage","smoking_history","previous_malignancy","family_history",
+          "vital_status"]
 
 # Transform the clinical table into long format.
 clinical_long = (
     df.select(
         "patient_id",
-        "cancer_type",
-        *[
-            F.col(c).cast("string").alias(c)
-            for c in traits
-        ]
+        "cancer_type",*[F.col(c).cast("string").alias(c) for c in traits]
     )
     .unpivot(
         ids=["patient_id", "cancer_type"],
@@ -83,19 +61,14 @@ clinical_long = (
 clinical_long.createOrReplaceTempView("clinical_long")
 
 spark.sql(f"""
-CREATE OR REPLACE TABLE {O}
-USING DELTA
-AS
-
+CREATE OR REPLACE TABLE {O} USING DELTA AS
 WITH frequencies AS (
     SELECT
         cancer_type,
         trait,
         category,
         COUNT(*) AS patient_count
-
     FROM clinical_long
-
     GROUP BY
         cancer_type,
         trait,
@@ -103,23 +76,8 @@ WITH frequencies AS (
 ),
 
 totals AS (
-    SELECT
-        *,
-
-        SUM(patient_count) OVER (
-            PARTITION BY cancer_type, trait
-        ) AS total_patients,
-
-        SUM(
-            CASE
-                WHEN category IS NOT NULL
-                THEN patient_count
-                ELSE 0
-            END
-        ) OVER (
-            PARTITION BY cancer_type, trait
-        ) AS known_count
-
+    SELECT *, SUM(patient_count) OVER (PARTITION BY cancer_type, trait) AS total_patients,
+        SUM(CASE WHEN category IS NOT NULL THEN patient_count ELSE 0 END) OVER (PARTITION BY cancer_type, trait) AS known_count
     FROM frequencies
 )
 
@@ -133,20 +91,9 @@ SELECT
 
     CASE
         WHEN category IS NOT NULL
-        THEN ROUND(
-            100.0 * patient_count /
-            NULLIF(known_count, 0),
-            2
-        )
-    END AS percentage,
-
-    ROUND(
-        100.0 * known_count / total_patients,
-        2
-    ) AS coverage
-
-FROM totals
-""").collect()
+        THEN ROUND(100.0 * patient_count / NULLIF(known_count, 0), 2) END AS percentage,
+    ROUND(100.0 * known_count / total_patients, 2) AS coverage
+FROM totals""").collect()
 
 print(f"Created {O}")
 

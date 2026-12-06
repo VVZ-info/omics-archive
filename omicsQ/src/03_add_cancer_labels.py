@@ -3,10 +3,6 @@ from pyspark.sql import functions as F
 
 spark = DatabricksSession.builder.serverless().getOrCreate()
 
-CATALOG = "cs4411"
-SCHEMA = "omicsQ"
-VOLUME = "data"
-
 O = "cs4411.omicsQ.silver"
 PATH = "/Volumes/cs4411/omicsQ/data"
 
@@ -29,14 +25,8 @@ for tissue_type, file in files.items():
         .withColumn("type", F.lit(tissue_type))
         .withColumn(
             "sample_id",
-            F.upper(
-                F.regexp_replace(F.trim("sample_id"), r"\.", "-")
-            )
-        )
-        .withColumn(
-            "cancer_type",
-            F.upper(F.trim("cancer_type"))
-        )
+            F.upper(F.regexp_replace(F.trim("sample_id"), r"\.", "-")))
+        .withColumn("cancer_type", F.upper(F.trim("cancer_type")))
     )
 
     dfs.append(df)
@@ -58,8 +48,7 @@ metadata.createOrReplaceTempView("cancer_metadata")
 
 # Verify that expression samples match the metadata.
 unmatched = spark.sql(f"""
-    SELECT DISTINCT e.sample_id, e.type
-    FROM {O} e
+    SELECT DISTINCT e.sample_id, e.type FROM {O} e
     LEFT ANTI JOIN cancer_metadata m
         ON UPPER(REPLACE(TRIM(e.sample_id), '.', '-')) = m.sample_id
         AND e.type = m.type
@@ -73,23 +62,15 @@ if unmatched.limit(1).count() > 0:
 if "cancer_type" not in spark.table(O).columns:
 
     spark.sql(f"""
-        ALTER TABLE {O}
-        ADD COLUMNS (cancer_type STRING)
+        ALTER TABLE {O} ADD COLUMNS (cancer_type STRING)
     """)
 
 # Merge cancer classifications into the existing table.
 spark.sql(f"""
-    MERGE INTO {O} AS target
-    USING cancer_metadata AS source
-    ON UPPER(REPLACE(TRIM(target.sample_id), '.', '-'))
-        = source.sample_id
-        AND target.type = source.type
+    MERGE INTO {O} AS target USING cancer_metadata AS source
+    ON UPPER(REPLACE(TRIM(target.sample_id), '.', '-')) = source.sample_id AND target.type = source.type
+    WHEN MATCHED THEN UPDATE SET target.cancer_type = source.cancer_type""")
 
-    WHEN MATCHED THEN
-        UPDATE SET
-            target.cancer_type = source.cancer_type
-""")
-
-print("Successfully integrated cancer type metadata.")
+print("Success.")
 
 spark.table(O).show(10, truncate=False)

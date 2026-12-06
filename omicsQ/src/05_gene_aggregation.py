@@ -193,10 +193,7 @@ print(f"Created {A}")
 O = "cs4411.omicsQ.gold_top_genes"
 
 spark.sql(f"""
-CREATE OR REPLACE TABLE {O}
-USING DELTA
-AS
-
+CREATE OR REPLACE TABLE {O} USING DELTA AS
 WITH ranked AS (
     SELECT
         gene_id,
@@ -209,21 +206,9 @@ WITH ranked AS (
         direction,
         n_tumor,
         n_normal,
-
-        ROW_NUMBER() OVER (
-            PARTITION BY cancer_type, comparison
-            ORDER BY association_score DESC, gene_id ASC
-        ) AS rank
-
-    FROM {A}
-
-    WHERE association_score > 0
-)
-
-SELECT *
-FROM ranked
-WHERE rank <= 5
-""").collect()
+        ROW_NUMBER() OVER (PARTITION BY cancer_type, comparison ORDER BY association_score DESC, gene_id ASC) AS rank
+    FROM {A} WHERE association_score > 0)
+SELECT * FROM ranked WHERE rank <= 5""").collect()
 
 print(f"Created {O}")
 
