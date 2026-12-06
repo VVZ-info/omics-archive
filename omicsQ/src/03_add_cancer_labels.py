@@ -7,8 +7,8 @@ CATALOG = "cs4411"
 SCHEMA = "omicsQ"
 VOLUME = "data"
 
-O = f"{CATALOG}.{SCHEMA}.silver"
-PATH = f"/Volumes/{CATALOG}/{SCHEMA}/{VOLUME}"
+O = "cs4411.omicsQ.silver"
+PATH = "/Volumes/cs4411/omicsQ/data"
 
 files = {
     "N": "N_CancerType.csv",

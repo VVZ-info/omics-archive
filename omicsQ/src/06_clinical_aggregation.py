@@ -3,12 +3,8 @@ from pyspark.sql import functions as F
 
 spark = DatabricksSession.builder.serverless().getOrCreate()
 
-CATALOG = "cs4411"
-SCHEMA = "omicsQ"
-
-DB = f"{CATALOG}.{SCHEMA}"
-S = f"{DB}.silver_clinical"
-O = f"{DB}.gold_cancer_profile"
+S = "cs4411.omicsQ.silver_clinical"
+O = "cs4411.omicsQ.gold_cancer_profile"
 
 spark.sql(f"""
 CREATE OR REPLACE TABLE {O}
@@ -37,7 +33,7 @@ GROUP BY cancer_type
 
 print(f"Created {O}")
 
-O = f"{DB}.gold_clinical_traits"
+O = "cs4411.omicsQ.gold_clinical_traits"
 df = spark.table(S)
 
 # Convert numerical ages into categorical age groups.
@@ -154,18 +150,18 @@ FROM totals
 
 print(f"Created {O}")
 
-spark.sql(f"""
-SELECT
-    trait,
-    category,
-    patient_count,
-    percentage,
-    coverage
+# spark.sql(f"""
+# SELECT
+#     trait,
+#     category,
+#     patient_count,
+#     percentage,
+#     coverage
 
-FROM {O}
+# FROM {O}
 
-WHERE cancer_type = 'BRCA'
-  AND category IS NOT NULL
+# WHERE cancer_type = 'BRCA'
+#   AND category IS NOT NULL
 
-ORDER BY trait, percentage DESC
-""").show(100, truncate=False)
+# ORDER BY trait, percentage DESC
+# """).show(100, truncate=False)

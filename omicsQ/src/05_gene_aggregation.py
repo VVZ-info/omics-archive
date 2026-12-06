@@ -2,13 +2,8 @@ from databricks.connect import DatabricksSession
 
 spark = DatabricksSession.builder.serverless().getOrCreate()
 
-CATALOG = "cs4411"
-SCHEMA = "omicsQ"
-
-DB = f"{CATALOG}.{SCHEMA}"
-S = f"{DB}.silver"
-
-G = f"{DB}.gold_gene_expression"
+S = f".silver"
+G = "cs4411.omicsQ.gold_gene_expression"
 
 spark.sql(f"""
 CREATE OR REPLACE TABLE {G}
@@ -54,7 +49,7 @@ GROUP BY
 
 print(f"Created {G}")
 
-A = f"{DB}.gold_gene_association"
+A = "cs4411.omicsQ.gold_gene_association"
 
 spark.sql(f"""
 CREATE OR REPLACE TABLE {A}
@@ -195,7 +190,7 @@ FROM scored
 
 print(f"Created {A}")
 
-O = f"{DB}.gold_top_genes"
+O = "cs4411.omicsQ.gold_top_genes"
 
 spark.sql(f"""
 CREATE OR REPLACE TABLE {O}

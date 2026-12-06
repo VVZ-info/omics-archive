@@ -4,10 +4,7 @@ from databricks.sdk import WorkspaceClient
 
 spark = DatabricksSession.builder.serverless().getOrCreate()
 
-CATALOG = "cs4411"
-SCHEMA = "omicsQ"
-
-O = f"{CATALOG}.{SCHEMA}.silver"
+O = "cs4411.omicsQ.silver"
 
 # w = WorkspaceClient()
 # w.tables.delete(O)
@@ -18,7 +15,7 @@ types = ["N", "T"]
 
 B = True
 for type in types:
-    source = f"{CATALOG}.{SCHEMA}.bronze_{type}"
+    source = "cs4411.omicsQ.bronze_{type}"
     df = spark.table(source)
     df = df.drop(df.columns[0])       # Remove accessory .csv index col.
 

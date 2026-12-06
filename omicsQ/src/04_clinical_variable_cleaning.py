@@ -7,10 +7,10 @@ CATALOG = "cs4411"
 SCHEMA = "omicsQ"
 VOLUME = "data"
 
-S = f"{CATALOG}.{SCHEMA}.silver"
-O = f"{CATALOG}.{SCHEMA}.silver_clinical"
+S = "cs4411.omicsQ.silver"
+O = "cs4411.omicsQ.silver_clinical"
 
-PATH = f"/Volumes/{CATALOG}/{SCHEMA}/{VOLUME}/patient_info.csv"
+PATH = "/Volumes/cs4411/omicsQ/data/patient_info.csv"
 
 df = (
     spark.read

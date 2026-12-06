@@ -59,7 +59,7 @@ def load_identifiers():
 def show_info():
 
     st.write(
-        "List of supported gene and cancer identifiers in omicsQ."
+        "IDs used in omicsQ."
     )
 
     genes, cancers = load_identifiers()
