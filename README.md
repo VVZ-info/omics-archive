@@ -5,7 +5,8 @@ A cancer–gene association explorer built using Databricks, Apache Spark, and S
 ## 1. Setup: Data Collection
 
 - Use Python 3.12 and a virtual environment with Databricks Connect, pandas, and Streamlit installed.
-- Download the tumor TPM, normal TPM, and clinical variables files from GSE62944.
+- Install dependencies. All necessary dependencies are included in the files `requirements-uv.txt` and `requirements-pip.txt`.
+- Download the tumor TPM, normal TPM, and clinical variables files from [GSE62944](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE62944).
 - Set dest_folder in both notebooks to the directory containing your downloaded files. Open the notebooks in Jupyter or VS Code and run all cells in this order:
 1. `0_data_exploration.ipynb` — converts tab-separated .txt files to CSV, selects 10% of the sample columns from each TPM matrix, and generates T_TPM.csv and N_TPM.csv. (Note: The first notebook deletes the original .txt files after conversion. Keep a backup if necessary.)
 2. `1_metadata_preprocessing.ipynb` — cleans selected clinical variables from clinical_variables.csv and generates patient_info.csv. Rename the converted clinical variables CSV to clinical_variables.csv before running this notebook.
