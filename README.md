@@ -23,10 +23,15 @@ Run the numbered ETL scripts in order, starting with ingestion and cleaning. Fro
 
 ```powershell
 python 01_data_ingestion.py
+
 python 02_data_cleaning.py
+
 python 03_add_cancer_labels.py
+
 python 04_clinical_variable_cleaning.py
+
 python 05_gene_aggregation.py
+
 python 06_clinical_aggregation.py
 ```
 
