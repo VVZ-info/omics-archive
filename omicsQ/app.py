@@ -158,10 +158,6 @@ if "result" in st.session_state:
         st.subheader("Expression statistics")
         st.dataframe(df, hide_index=True)
 
-        if result["comparison"] == "Tumor vs. Other Cancers":
-            st.caption("Column names are retained from the backend; verify "
-                       "the meaning of normal_tpm for this comparison.")
-
     # 5. Show clinical data for cancer queries
     if result["mode"] == "Cancer":
         st.subheader("Patient demographics")
